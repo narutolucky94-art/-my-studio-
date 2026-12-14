@@ -53,6 +53,8 @@ private fun StudioApp() {
     var ratio by remember { mutableStateOf("9:16 Shorts") }
     var scenes by remember { mutableStateOf(listOf<String>()) }
     var storyboard by remember { mutableStateOf("") }
+    var rendering by remember { mutableStateOf(false) }
+    var renderMessage by remember { mutableStateOf("") }
     var selectedVideo by remember { mutableStateOf<Uri?>(null) }
     var videoName by remember { mutableStateOf("No video selected") }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -120,6 +122,40 @@ private fun StudioApp() {
                     AnimatedPreview(scenes = scenes, style = style)
                     Card(colors = CardDefaults.cardColors(containerColor = surface), shape = RoundedCornerShape(20.dp)) {
                         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Text("Create MP4 video (Free • Offline)", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                            Text("Prompt ke scenes se moving graphics wala MP4 banega aur phone ke Movies folder mein save hoga. Ye generative-AI footage nahi hai.", color = Color.LightGray, fontSize = 12.sp)
+                            Button(
+                                enabled = !rendering,
+                                onClick = {
+                                    rendering = true
+                                    renderMessage = "Video ban raha hai… app ko khula rakhein."
+                                    OfflineVideoRenderer.render(context, prompt, scenes, ratio.startsWith("9:16")) { result ->
+                                        (context as? ComponentActivity)?.runOnUiThread {
+                                            rendering = false
+                                            renderMessage = result.fold(
+                                                { uri ->
+                                                    val open = Intent(Intent.ACTION_VIEW).apply {
+                                                        setDataAndType(uri, "video/mp4")
+                                                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                                    }
+                                                    try { context.startActivity(open) } catch (_: Exception) {}
+                                                    "MP4 saved in Movies/AI Video Studio"
+                                                },
+                                                { err -> "Video export failed: " + (err.message ?: "Unknown error") }
+                                            )
+                                        }
+                                    }
+                                },
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(14.dp)
+                            ) {
+                                Text(if (rendering) "Creating MP4…" else "🎬  Generate & Save MP4")
+                            }
+                            if (renderMessage.isNotBlank()) Text(renderMessage, color = mint, fontSize = 12.sp)
+                        }
+                    }
+                    Card(colors = CardDefaults.cardColors(containerColor = surface), shape = RoundedCornerShape(20.dp)) {
+                        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Text("Your storyboard", fontSize = 18.sp, fontWeight = FontWeight.Bold)
                             scenes.forEachIndexed { index, scene ->
                                 Row(verticalAlignment = Alignment.Top) {
@@ -162,7 +198,7 @@ private fun StudioApp() {
                     }
                 }
                 Text("Works offline • No API key • No paid credits", color = mint, fontSize = 12.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
-                Text("Honest note: current build creates a storyboard and animated in-app preview from templates. It does not yet render a downloadable AI-generated MP4. True generative AI video needs a compatible on-device model or a video-generation service.", color = Color.LightGray, fontSize = 11.sp, lineHeight = 16.sp)
+                Text("Honest note: MP4 export creates an offline animated motion-graphics video from your scenes. It is not generative-AI footage. Real AI video needs a compatible on-device model or an online generation service.", color = Color.LightGray, fontSize = 11.sp, lineHeight = 16.sp)
             }
         }
     }
