@@ -75,5 +75,5 @@ private fun askAI(key: String, history: List<Message>): String = try {
  history.forEach { msgs.put(JSONObject().put("role", if (it.user) "user" else "assistant").put("content", it.text)) }
  conn.outputStream.use { it.write(JSONObject().put("model", "gpt-4o-mini").put("messages", msgs).toString().toByteArray()) }
  val code = conn.responseCode; val stream = if (code in 200..299) conn.inputStream else conn.errorStream; val raw = stream.bufferedReader().use { it.readText() }; conn.disconnect()
- if (code !in 200..299) "API error $code: ${'$'}{JSONObject(raw).optJSONObject("error")?.optString("message") ?: "Request failed"}" else JSONObject(raw).getJSONArray("choices").getJSONObject(0).getJSONObject("message").getString("content").trim()
-} catch (e: Exception) { "Connection error: ${'$'}{e.localizedMessage ?: "unknown"}. API key aur internet check karo." }
+  if (code !in 200..299) "API error $code. Check your API key and try again." else JSONObject(raw).getJSONArray("choices").getJSONObject(0).getJSONObject("message").getString("content").trim()
+ } catch (e: Exception) { "Connection error. API key aur internet check karo." }
