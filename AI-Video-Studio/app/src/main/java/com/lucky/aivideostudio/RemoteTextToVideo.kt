@@ -29,7 +29,7 @@ object RemoteTextToVideo {
                     put(height)
                     put(width)
                     put("text-to-video")
-                    put(2.0)
+                    put(5.0)
                     put(9)
                     put(42)
                     put(true)
