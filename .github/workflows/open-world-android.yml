@@ -22,7 +22,10 @@ jobs:
           version: 4.3.0
           use-dotnet: false
           include-templates: true
-      - uses: android-actions/setup-android@v3
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools
       - name: Create debug signing key
         run: |
           mkdir -p ~/.android
