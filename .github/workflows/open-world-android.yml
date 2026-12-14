@@ -1,0 +1,35 @@
+name: Build Open World Life Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'GTA-Open-World/**'
+      - '.github/workflows/open-world-android.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: chickensoft-games/setup-godot@v1
+        with:
+          version: 4.3.0
+          use-dotnet: false
+      - uses: android-actions/setup-android@v3
+      - name: Install Android export templates
+        run: |
+          godot --headless --editor --path GTA-Open-World --quit || true
+          mkdir -p ~/.android
+          keytool -genkeypair -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+      - name: Export APK
+        run: |
+          mkdir -p GTA-Open-World/build
+          godot --headless --path GTA-Open-World --editor --quit
+          godot --headless --path GTA-Open-World --export-debug "Android" GTA-Open-World/build/open-world-life-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OPEN-WORLD-LIFE-debug-APK
+          path: GTA-Open-World/build/open-world-life-debug.apk
+          if-no-files-found: error
+          retention-days: 14
