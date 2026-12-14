@@ -1,13 +1,15 @@
 # AI Video Studio for Android
 
-First offline starter build for the user's Android phone.
+Offline-first Android starter app for creating text-based video concepts.
 
 ## Included
-- Local template-based script, hook, title, caption and hashtag generation
-- Anime edit, motivation and facts formats
-- YouTube Shorts and Instagram Reels presets
-- Pick a video from the phone, preview it in an installed video player, and share generated text
-- No API key or account required
+- Text prompt to four-scene storyboard
+- Cinematic, Anime, and Dreamy styles
+- 9:16 Shorts and 16:9 YouTube format presets
+- Animated in-app scene preview
+- Copy/share storyboard and scene prompts
+- Pick and preview a video already on the phone
+- No API key, account, or paid credits required for these local features
 
-## Current limitations
-This is a starter content studio, not a full nonlinear video editor. Timeline trimming, transitions, effects, music mixing, AI voice and cloud AI generation are not included yet. Content generation is template-based and works offline.
+## Important limitation
+This build creates editable scene prompts and a looping animated preview from local templates. It does **not** synthesize original AI footage or export a generated MP4 yet. Genuine text-to-video generation requires a compatible on-device generative model (large storage/RAM/compute requirements) or an external video-generation service. No hidden API or paid endpoint is used.
