@@ -38,7 +38,7 @@ jobs:
       - name: Export APK
         run: |
           mkdir -p GTA-Open-World/build
-          godot --headless --verbose --path GTA-Open-World --export-debug "Android" GTA-Open-World/build/open-world-life-debug.apk
+          godot --headless --verbose --path GTA-Open-World --export-debug "Android" build/open-world-life-debug.apk
       - uses: actions/upload-artifact@v4
         with:
           name: OPEN-WORLD-LIFE-debug-APK
