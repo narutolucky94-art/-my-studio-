@@ -7,6 +7,11 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -20,14 +25,15 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val ink = Color(0xFF101323)
-private val surface = Color(0xFF1B2035)
+private val ink = Color(0xFF0B1020)
+private val surface = Color(0xFF171F35)
 private val purple = Color(0xFF9B8CFF)
 private val mint = Color(0xFF70E0C0)
 
@@ -42,12 +48,13 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun StudioApp() {
     val context = LocalContext.current
-    var topic by remember { mutableStateOf("") }
-    var style by remember { mutableStateOf("Anime edit") }
-    var platform by remember { mutableStateOf("YouTube Shorts") }
-    var result by remember { mutableStateOf("Apna video topic likho aur Generate dabao. Tumhe script, caption aur hashtags milenge.") }
+    var prompt by remember { mutableStateOf("") }
+    var style by remember { mutableStateOf("Cinematic") }
+    var ratio by remember { mutableStateOf("9:16 Shorts") }
+    var scenes by remember { mutableStateOf(listOf<String>()) }
+    var storyboard by remember { mutableStateOf("") }
     var selectedVideo by remember { mutableStateOf<Uri?>(null) }
-    var videoName by remember { mutableStateOf("Abhi koi video select nahi hai") }
+    var videoName by remember { mutableStateOf("No video selected") }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             selectedVideo = uri
@@ -65,8 +72,8 @@ private fun StudioApp() {
             topBar = {
                 TopAppBar(
                     title = { Column {
-                        Text("AI VIDEO STUDIO", fontWeight = FontWeight.Black, letterSpacing = 1.5.sp)
-                        Text("Create • Caption • Share", fontSize = 11.sp, color = mint)
+                        Text("AI VIDEO STUDIO", fontWeight = FontWeight.Black, letterSpacing = 1.4.sp)
+                        Text("Text to scenes • Animated preview • Offline", fontSize = 11.sp, color = mint)
                     } },
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = ink)
                 )
@@ -77,54 +84,68 @@ private fun StudioApp() {
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
                 Card(colors = CardDefaults.cardColors(containerColor = surface), shape = RoundedCornerShape(22.dp)) {
-                    Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("Aaj kya create karna hai?", fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                        Text("Shorts aur Reels ke liye ready-to-use content banao.", color = Color.LightGray, fontSize = 13.sp)
+                    Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text("Text to Video", fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                        Text("Apna idea likho. App usse short video ke scenes aur script mein badlega — bina API key.", color = Color.LightGray, fontSize = 13.sp)
                         OutlinedTextField(
-                            value = topic, onValueChange = { topic = it }, modifier = Modifier.fillMaxWidth(),
-                            label = { Text("Video ka topic") }, placeholder = { Text("Jaise: Naruto vs Sasuke fight") },
-                            minLines = 2, shape = RoundedCornerShape(14.dp)
+                            value = prompt, onValueChange = { prompt = it }, modifier = Modifier.fillMaxWidth(),
+                            label = { Text("Describe your video") },
+                            placeholder = { Text("A lone ninja walking through a rainy neon city...") },
+                            minLines = 3, shape = RoundedCornerShape(14.dp)
                         )
-                        Text("Video type", color = mint, fontWeight = FontWeight.SemiBold)
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            listOf("Anime edit", "Motivation", "Facts").forEach { item ->
-                                FilterChip(selected = style == item, onClick = { style = item }, label = { Text(item) })
+                        Text("Visual style", color = mint, fontWeight = FontWeight.SemiBold)
+                        Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                            listOf("Cinematic", "Anime", "Dreamy").forEach {
+                                FilterChip(selected = style == it, onClick = { style = it }, label = { Text(it) })
                             }
                         }
-                        Text("Platform", color = mint, fontWeight = FontWeight.SemiBold)
+                        Text("Video format", color = mint, fontWeight = FontWeight.SemiBold)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            listOf("YouTube Shorts", "Instagram Reels").forEach { item ->
-                                FilterChip(selected = platform == item, onClick = { platform = item }, label = { Text(item, fontSize = 12.sp) })
+                            listOf("9:16 Shorts", "16:9 YouTube").forEach {
+                                FilterChip(selected = ratio == it, onClick = { ratio = it }, label = { Text(it, fontSize = 12.sp) })
                             }
                         }
                         Button(
-                            onClick = { result = makeContent(topic, style, platform) },
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(14.dp)
-                        ) { Text("✨  Generate Content") }
+                            onClick = {
+                                val idea = prompt.trim().ifBlank { "A beautiful journey through a glowing futuristic city" }
+                                scenes = buildScenes(idea, style)
+                                storyboard = makeStoryboard(idea, style, ratio)
+                            },
+                            modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp)
+                        ) { Text("✨  Generate Video Scenes") }
                     }
                 }
 
-                Card(colors = CardDefaults.cardColors(containerColor = surface), shape = RoundedCornerShape(22.dp)) {
-                    Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text("Your content", fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                        Text(result, color = Color(0xFFE5E7F2), lineHeight = 22.sp)
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            OutlinedButton(onClick = {
-                                val clip = android.content.ClipData.newPlainText("AI Video Studio content", result)
-                                (context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager).setPrimaryClip(clip)
-                            }) { Icon(Icons.Default.ContentCopy, null); Spacer(Modifier.width(6.dp)); Text("Copy") }
-                            Button(onClick = {
-                                val send = Intent(Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(Intent.EXTRA_TEXT, result) }
-                                context.startActivity(Intent.createChooser(send, "Share content"))
-                            }) { Icon(Icons.Default.Share, null); Spacer(Modifier.width(6.dp)); Text("Share") }
+                if (scenes.isNotEmpty()) {
+                    AnimatedPreview(scenes = scenes, style = style)
+                    Card(colors = CardDefaults.cardColors(containerColor = surface), shape = RoundedCornerShape(20.dp)) {
+                        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Text("Your storyboard", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                            scenes.forEachIndexed { index, scene ->
+                                Row(verticalAlignment = Alignment.Top) {
+                                    Text("0${index + 1}", color = mint, fontWeight = FontWeight.Bold, modifier = Modifier.width(42.dp))
+                                    Text(scene, color = Color(0xFFE5E7F2), fontSize = 14.sp)
+                                }
+                            }
+                            Text("Script & scene prompts", color = mint, fontWeight = FontWeight.SemiBold)
+                            Text(storyboard, color = Color.LightGray, fontSize = 13.sp, lineHeight = 19.sp)
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                OutlinedButton(onClick = {
+                                    val clip = android.content.ClipData.newPlainText("Storyboard", storyboard)
+                                    (context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager).setPrimaryClip(clip)
+                                }) { Icon(Icons.Default.ContentCopy, null); Spacer(Modifier.width(5.dp)); Text("Copy") }
+                                Button(onClick = {
+                                    val send = Intent(Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(Intent.EXTRA_TEXT, storyboard) }
+                                    context.startActivity(Intent.createChooser(send, "Share storyboard"))
+                                }) { Icon(Icons.Default.Share, null); Spacer(Modifier.width(5.dp)); Text("Share") }
+                            }
                         }
                     }
                 }
 
-                Card(colors = CardDefaults.cardColors(containerColor = surface), shape = RoundedCornerShape(22.dp)) {
+                Card(colors = CardDefaults.cardColors(containerColor = surface), shape = RoundedCornerShape(20.dp)) {
                     Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text("My video", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                        Text("My videos", fontSize = 18.sp, fontWeight = FontWeight.Bold)
                         Text(videoName, color = Color.LightGray, fontSize = 12.sp)
                         Button(onClick = { picker.launch(arrayOf("video/*")) }, modifier = Modifier.fillMaxWidth()) {
                             Icon(Icons.Default.Movie, null); Spacer(Modifier.width(8.dp)); Text("Choose video from phone")
@@ -136,34 +157,69 @@ private fun StudioApp() {
                                     context.startActivity(view)
                                 }
                             },
-                            enabled = selectedVideo != null,
-                            modifier = Modifier.fillMaxWidth()
-                        ) { Text("Preview video") }
-                        Text("Note: Is first version mein video select, preview aur share hoga. Timeline editing, effects aur music tools agle version mein add honge.", color = Color.LightGray, fontSize = 12.sp)
+                            enabled = selectedVideo != null, modifier = Modifier.fillMaxWidth()
+                        ) { Text("Preview selected video") }
                     }
                 }
-                Text("Offline starter • API key ki zaroorat nahi", color = mint, fontSize = 12.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
+                Text("Works offline • No API key • No paid credits", color = mint, fontSize = 12.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
+                Text("Honest note: current build creates a storyboard and animated in-app preview from templates. It does not yet render a downloadable AI-generated MP4. True generative AI video needs a compatible on-device model or a video-generation service.", color = Color.LightGray, fontSize = 11.sp, lineHeight = 16.sp)
             }
         }
     }
 }
 
-private fun makeContent(topicRaw: String, style: String, platform: String): String {
-    val topic = topicRaw.trim().ifBlank { "Aaj ka special moment" }
-    val hook = when (style) {
-        "Anime edit" -> "Wait for the final moment! 🔥"
-        "Motivation" -> " हार मत मानना — कहानी अभी बाकी है! 💪"
-        else -> "Kya tumhe ye fact pata tha? 🤯"
+@Composable
+private fun AnimatedPreview(scenes: List<String>, style: String) {
+    val transition = rememberInfiniteTransition(label = "scene")
+    val phase by transition.animateFloat(
+        initialValue = 0f, targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(2600), RepeatMode.Reverse),
+        label = "background"
+    )
+    val colors = when (style) {
+        "Anime" -> listOf(Color(0xFF32145F), Color(0xFFB13B79))
+        "Dreamy" -> listOf(Color(0xFF155B72), Color(0xFF7358A8))
+        else -> listOf(Color(0xFF101B3D), Color(0xFF286B78))
     }
-    val caption = when (style) {
-        "Anime edit" -> "Power, emotions aur attitude — $topic ⚡"
-        "Motivation" -> "$topic — khud par bharosa rakho. Aaj ki mehnat kal ki pehchaan banegi. 🚀"
-        else -> "$topic ke baare mein ye interesting baat miss mat karna! 👀"
+    Card(shape = RoundedCornerShape(22.dp)) {
+        Box(
+            Modifier.fillMaxWidth().height(220.dp).background(
+                Brush.linearGradient(listOf(
+                    Color(
+                        red = colors[0].red + (colors[1].red - colors[0].red) * phase,
+                        green = colors[0].green + (colors[1].green - colors[0].green) * phase,
+                        blue = colors[0].blue + (colors[1].blue - colors[0].blue) * phase
+                    ), colors[1])
+                )
+            ).padding(20.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text("▶  ANIMATED PREVIEW", color = Color.White.copy(alpha = 0.8f), fontSize = 11.sp, letterSpacing = 2.sp)
+                Text(scenes[(phase * scenes.size).toInt().coerceIn(0, scenes.lastIndex)], color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold, lineHeight = 27.sp)
+                Text("Scene ${(phase * scenes.size).toInt().coerceIn(0, scenes.lastIndex) + 1} / ${scenes.size}", color = Color.White.copy(alpha = 0.8f), fontSize = 12.sp)
+            }
+        }
     }
-    val tags = when (style) {
-        "Anime edit" -> "#anime #animeedit #amv #naruto #animefans #shorts #viral"
-        "Motivation" -> "#motivation #success #mindset #inspiration #shorts #reels"
-        else -> "#facts #amazingfacts #knowledge #didyouknow #shorts #reels"
+}
+
+private fun buildScenes(prompt: String, style: String): List<String> {
+    val look = when (style) {
+        "Anime" -> "anime illustration, expressive character, dramatic motion"
+        "Dreamy" -> "soft dreamy light, floating particles, pastel atmosphere"
+        else -> "cinematic lighting, wide camera movement, high detail"
     }
-    return "🎬 $platform\n\nHOOK\n$hook\n\nVIDEO SCRIPT\n1. Shuruaat mein hook dikhao: $hook\n2. Main scene ya point: $topic\n3. End mein audience se poochho: Tumhara favourite part kaunsa tha?\n\nCAPTION\n$caption\n\nHASHTAGS\n$tags\n\nTITLE\n$topic | Must Watch 🔥"
+    return listOf(
+        "Opening shot: $prompt — $look.",
+        "Build-up: camera slowly moves closer; the atmosphere becomes more intense.",
+        "Main moment: reveal the key action from the idea with dynamic movement.",
+        "Final shot: pull back, show the full scene, and fade out."
+    )
+}
+
+private fun makeStoryboard(prompt: String, style: String, ratio: String): String {
+    val scenes = buildScenes(prompt, style)
+    return "AI VIDEO STUDIO — OFFLINE STORYBOARD\nFormat: $ratio\nStyle: $style\n\nIDEA\n$prompt\n\nSCENE PROMPTS\n" +
+        scenes.mapIndexed { i, s -> "Scene ${i + 1}: $s" }.joinToString("\n\n") +
+        "\n\nVOICEOVER\nWrite a short narration that builds curiosity, reaches the main moment, and ends with a memorable line.\n\nNOTE\nThese are editable scene prompts, not rendered AI footage."
 }
