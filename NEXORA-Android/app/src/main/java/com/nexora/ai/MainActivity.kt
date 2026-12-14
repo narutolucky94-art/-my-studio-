@@ -47,7 +47,7 @@ private fun NexoraApp() {
  var showSettings by remember { mutableStateOf(apiKey.isBlank()) }
  var input by remember { mutableStateOf("") }
  var busy by remember { mutableStateOf(false) }
- val chat = remember { mutableStateListOf(Message("Namaste! Main NEXORA AI hoon. Hindi ya English mein baat karo. Pehle Settings mein apni API key save karo.", false)) }
+ val chat = remember { mutableStateListOf(Message("Namaste! Main NEXORA AI hoon. Hindi ya English mein baat karo. Settings mein Google Gemini API key save karo.", false)) }
  val scope = rememberCoroutineScope()
  MaterialTheme(colorScheme = darkColorScheme(background = bg, surface = panel, primary = accent)) {
   Scaffold(containerColor = bg, topBar = { TopAppBar(title = { Column { Text("NEXORA", fontWeight = FontWeight.Bold, letterSpacing = 2.sp); Text("Your personal AI", fontSize = 11.sp, color = Color.LightGray) } }, actions = { IconButton(onClick = { keyDraft = apiKey; showSettings = true }) { Icon(Icons.Default.Settings, "Settings") } }, colors = TopAppBarDefaults.topAppBarColors(containerColor = bg)) }, bottomBar = {
@@ -55,7 +55,7 @@ private fun NexoraApp() {
     BasicTextField(value = input, onValueChange = { input = it }, modifier = Modifier.weight(1f).background(Color(0xFF222B40), RoundedCornerShape(24.dp)).padding(15.dp), textStyle = androidx.compose.ui.text.TextStyle(color = Color.White), decorationBox = { inner -> if (input.isEmpty()) Text("NEXORA se kuch bhi poochho…", color = Color.Gray); inner() })
     IconButton(enabled = input.isNotBlank() && !busy, onClick = {
      val prompt = input.trim(); input = ""; chat.add(Message(prompt, true))
-     if (apiKey.isBlank()) chat.add(Message("Pehle Settings mein API key save karo.", false)) else { busy = true; scope.launch { val answer = withContext(Dispatchers.IO) { askAI(apiKey, chat.takeLast(12)) }; chat.add(Message(answer, false)); busy = false } }
+     if (apiKey.isBlank()) chat.add(Message("Pehle Settings mein Google Gemini API key save karo.", false)) else { busy = true; scope.launch { val answer = withContext(Dispatchers.IO) { askAI(apiKey, chat.takeLast(12)) }; chat.add(Message(answer, false)); busy = false } }
     }) { Icon(Icons.Default.Send, "Send", tint = accent) }
    }
   }) { padding ->
@@ -65,15 +65,39 @@ private fun NexoraApp() {
     if (busy) item { Text("NEXORA soch raha hai…", color = accent) }
    }
   }
-  if (showSettings) AlertDialog(onDismissRequest = { if (apiKey.isNotBlank()) showSettings = false }, title = { Text("NEXORA Settings") }, text = { Column { Text("OpenAI API key"); OutlinedTextField(value = keyDraft, onValueChange = { keyDraft = it }, singleLine = true, placeholder = { Text("Paste API key") }); Text("Key private app storage mein save hogi. GitHub par share mat karna.", fontSize = 12.sp) } }, confirmButton = { TextButton(onClick = { apiKey = keyDraft.trim(); prefs.edit().putString("api_key", apiKey).apply(); showSettings = false }) { Text("Save") } }, dismissButton = { if (apiKey.isNotBlank()) TextButton(onClick = { showSettings = false }) { Text("Cancel") } }, containerColor = panel)
+  if (showSettings) AlertDialog(onDismissRequest = { if (apiKey.isNotBlank()) showSettings = false }, title = { Text("NEXORA Settings") }, text = { Column { Text("Google Gemini API key"); OutlinedTextField(value = keyDraft, onValueChange = { keyDraft = it }, singleLine = true, placeholder = { Text("Paste Gemini API key") }); Text("Gemini key private app storage mein save hogi. GitHub par share mat karna.", fontSize = 12.sp) } }, confirmButton = { TextButton(onClick = { apiKey = keyDraft.trim(); prefs.edit().putString("api_key", apiKey).apply(); showSettings = false }) { Text("Save") } }, dismissButton = { if (apiKey.isNotBlank()) TextButton(onClick = { showSettings = false }) { Text("Cancel") } }, containerColor = panel)
  }
 }
 
 private fun askAI(key: String, history: List<Message>): String = try {
- val conn = (URL("https://api.openai.com/v1/chat/completions").openConnection() as HttpURLConnection).apply { requestMethod = "POST"; connectTimeout = 20000; readTimeout = 60000; doOutput = true; setRequestProperty("Authorization", "Bearer $key"); setRequestProperty("Content-Type", "application/json") }
- val msgs = JSONArray().put(JSONObject().put("role", "system").put("content", "You are NEXORA, a helpful assistant. Reply in the user's language, especially Hindi/Hinglish. Never claim to control the phone."))
- history.forEach { msgs.put(JSONObject().put("role", if (it.user) "user" else "assistant").put("content", it.text)) }
- conn.outputStream.use { it.write(JSONObject().put("model", "gpt-4o-mini").put("messages", msgs).toString().toByteArray()) }
- val code = conn.responseCode; val stream = if (code in 200..299) conn.inputStream else conn.errorStream; val raw = stream.bufferedReader().use { it.readText() }; conn.disconnect()
-  if (code !in 200..299) "API error $code. Check your API key and try again." else JSONObject(raw).getJSONArray("choices").getJSONObject(0).getJSONObject("message").getString("content").trim()
- } catch (e: Exception) { "Connection error. API key aur internet check karo." }
+ val url = URL("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent")
+ val conn = (url.openConnection() as HttpURLConnection).apply {
+  requestMethod = "POST"
+  connectTimeout = 20000
+  readTimeout = 60000
+  doOutput = true
+  setRequestProperty("x-goog-api-key", key)
+  setRequestProperty("Content-Type", "application/json")
+ }
+ val contents = JSONArray()
+ history.forEach { message ->
+  contents.put(JSONObject()
+   .put("role", if (message.user) "user" else "model")
+   .put("parts", JSONArray().put(JSONObject().put("text", message.text))))
+ }
+ val body = JSONObject()
+  .put("systemInstruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", "You are NEXORA, a helpful assistant. Reply in the user's language, especially Hindi/Hinglish. Never claim to control the phone."))))
+  .put("contents", contents)
+ conn.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
+ val code = conn.responseCode
+ val stream = if (code in 200..299) conn.inputStream else conn.errorStream
+ val raw = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
+ conn.disconnect()
+ if (code !in 200..299) {
+  val detail = try { JSONObject(raw).getJSONObject("error").optString("message", "Unknown API error") } catch (_: Exception) { "Unknown API error" }
+  "Gemini API error $code: $detail"
+ } else {
+  JSONObject(raw).getJSONArray("candidates").getJSONObject(0)
+   .getJSONObject("content").getJSONArray("parts").getJSONObject(0).getString("text").trim()
+ }
+} catch (e: Exception) { "Connection error. Internet aur Gemini API key check karo." }
