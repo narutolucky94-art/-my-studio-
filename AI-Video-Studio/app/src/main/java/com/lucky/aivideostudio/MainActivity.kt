@@ -123,7 +123,7 @@ private fun StudioApp() {
                 Card(colors = CardDefaults.cardColors(containerColor = surface), shape = RoundedCornerShape(22.dp)) {
                     Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text("Real AI Text-to-Video • Cloud", fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                        Text("LTX-Video 13B Distilled • Hugging Face shared GPU. Phone par model download nahi hota. Free queue busy ho sakti hai.", color = Color.LightGray, fontSize = 12.sp)
+                        Text("LTX-Video 13B Distilled • Hugging Face shared GPU. Default clip: 5 seconds. Phone par model download nahi hota. Free queue busy ho sakti hai.", color = Color.LightGray, fontSize = 12.sp)
                         Button(
                             enabled = !cloudGenerating && prompt.isNotBlank(),
                             onClick = {
