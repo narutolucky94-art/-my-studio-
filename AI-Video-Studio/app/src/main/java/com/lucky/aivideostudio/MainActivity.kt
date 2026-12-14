@@ -55,6 +55,8 @@ private fun StudioApp() {
     var storyboard by remember { mutableStateOf("") }
     var rendering by remember { mutableStateOf(false) }
     var renderMessage by remember { mutableStateOf("") }
+    var cloudGenerating by remember { mutableStateOf(false) }
+    var cloudMessage by remember { mutableStateOf("") }
     var selectedVideo by remember { mutableStateOf<Uri?>(null) }
     var videoName by remember { mutableStateOf("No video selected") }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -115,6 +117,39 @@ private fun StudioApp() {
                             },
                             modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp)
                         ) { Text("✨  Generate Video Scenes") }
+                    }
+                }
+
+                Card(colors = CardDefaults.cardColors(containerColor = surface), shape = RoundedCornerShape(22.dp)) {
+                    Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text("Real AI Text-to-Video • Cloud", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                        Text("LTX-Video 13B Distilled • Hugging Face shared GPU. Phone par model download nahi hota. Free queue busy ho sakti hai.", color = Color.LightGray, fontSize = 12.sp)
+                        Button(
+                            enabled = !cloudGenerating && prompt.isNotBlank(),
+                            onClick = {
+                                cloudGenerating = true
+                                cloudMessage = "Real AI video server queue mein hai… kuch minutes lag sakte hain."
+                                RemoteTextToVideo.generate(context, prompt, ratio.startsWith("9:16")) { result ->
+                                    (context as? ComponentActivity)?.runOnUiThread {
+                                        cloudGenerating = false
+                                        cloudMessage = result.fold(
+                                            { uri ->
+                                                val open = Intent(Intent.ACTION_VIEW).apply {
+                                                    setDataAndType(uri, "video/mp4")
+                                                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                                }
+                                                try { context.startActivity(open) } catch (_: Exception) {}
+                                                "Real AI MP4 saved in Movies/AI Video Studio"
+                                            },
+                                            { err -> "AI generation failed: " + (err.message ?: "Try again later") }
+                                        )
+                                    }
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(14.dp)
+                        ) { Text(if (cloudGenerating) "Generating real AI video…" else "✨ Generate Real AI Video") }
+                        if (cloudMessage.isNotBlank()) Text(cloudMessage, color = mint, fontSize = 12.sp)
                     }
                 }
 
