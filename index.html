@@ -17,12 +17,17 @@ textarea,select{width:100%;background:#0b0e1c;color:var(--text);border:1px solid
 .primary{width:100%;border:0;border-radius:13px;padding:15px;background:linear-gradient(100deg,#8d63f7,#586fe8 60%,#36a9c5);color:#fff;font-weight:850;cursor:pointer;box-shadow:0 10px 28px #7459e344;transition:transform .18s,filter .18s}.primary:hover{filter:brightness(1.1);transform:translateY(-1px)}.primary:active{transform:translateY(0)}
 .preview{min-height:295px;border:1px dashed #3c4264;border-radius:16px;background:radial-gradient(ellipse at 50% 30%,#3a2865 0,transparent 58%),linear-gradient(145deg,#0c1121,#0b1020);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:22px;overflow:hidden}.orb{width:74px;height:74px;border-radius:24px;display:grid;place-items:center;font-size:28px;background:linear-gradient(145deg,#8b63f733,#2cc6d522);border:1px solid #a994ff66;box-shadow:0 0 50px #8c6cff2b;margin-bottom:17px}.preview h3{margin:0 0 8px;font-size:17px}.preview p{color:#9da5c2;font-size:12px;line-height:1.7;max-width:280px;margin:0}.result{display:none;margin-top:14px;border:1px solid #343b5c;border-radius:14px;padding:15px;background:#0b0f1d}.resulttop{display:flex;justify-content:space-between;align-items:center;gap:8px}.resulttop b{font-size:11px;color:#9ceaf0;letter-spacing:1px}.smallbtn{border:1px solid #454b6c;background:#191e34;color:#e7e8f8;border-radius:8px;padding:8px 10px;font-size:11px;cursor:pointer}.resulttext{font-size:12px;line-height:1.7;color:#d6d9ec;white-space:pre-wrap;margin:12px 0}.disclaimer{margin-top:14px;border:1px solid #66502d;background:#2b2114;color:#f0d6a2;border-radius:12px;padding:12px 13px;font-size:11px;line-height:1.7}.featuregrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:14px}.feature{border:1px solid var(--line);background:#101326;border-radius:12px;padding:12px}.feature i{font-style:normal;font-size:17px}.feature b{display:block;font-size:11px;margin:7px 0 4px}.feature span{display:block;color:#9098b7;font-size:10px;line-height:1.5}.bottom{margin-top:35px;text-align:center;color:#777f9d;font-size:11px}.bottom strong{color:#b6addc}
 @media(max-width:780px){.shell{padding:17px 14px 45px}.top{margin-bottom:43px}.workspace{grid-template-columns:1fr}.card{padding:17px}.hero h1{letter-spacing:-1.5px}.featuregrid{grid-template-columns:1fr 1fr 1fr}.preview{min-height:235px}}@media(max-width:420px){.two{grid-template-columns:1fr 1fr;gap:8px}.featuregrid{grid-template-columns:1fr}.status{font-size:9px;padding:7px 9px}}
+
+.accountbar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:0 0 18px;padding:15px 17px;border:1px solid #34304f;border-radius:16px;background:linear-gradient(100deg,#1a1730,#101b2c)}
+.accounttitle{font-size:13px;font-weight:800}.accountsub{font-size:11px;color:#9ba2c2;margin-top:4px}.creditpill{border:1px solid #5a4a82;background:#251d3b;color:#d8c9ff;border-radius:999px;padding:8px 12px;font-size:11px;font-weight:800}
+.accountbtn{border:1px solid #454b6c;background:#191e34;color:#e7e8f8;border-radius:9px;padding:9px 12px;font-size:11px;cursor:pointer}
+.demo-note{font-size:11px;line-height:1.6;color:#c9c2e5;margin-top:9px}
 </style>
 </head>
 <body><div class="shell">
 <header class="top"><div class="brand"><div class="brandmark">✦</div><div>LUCKY AI STUDIO<small>CREATE · IMAGINE · INSPIRE</small></div></div><div class="status">● CREATOR STUDIO</div></header>
 <section class="hero"><div class="eyebrow">YOUR IDEAS DESERVE THE BIG SCREEN</div><h1>Make your imagination move.</h1><p>Apna scene describe karo, visual style chuno aur apne concept ko AI video generator ke liye detailed prompt mein badlo.</p><div class="chips"><span class="chip">✦ Anime</span><span class="chip">◈ Realistic</span><span class="chip">✧ Cinematic</span><span class="chip">▣ Reels & Shorts</span></div></section>
-<main class="workspace">
+<section class="accountbar" aria-label="Studio account"><div><div class="accounttitle">👤 MY STUDIO · Guest workspace</div><div class="accountsub">Your projects stay in this browser session. No password required.</div></div><div><span class="creditpill">DEMO MODE · No paid credits</span></div></section>\n<main class="workspace">
 <section class="card"><div class="cardhead"><h2>✍️ Create your video</h2><span class="step">STEP 01</span></div>
 <div class="modebar"><button class="mode active" type="button" data-mode="text">✎ Text to video</button><button class="mode" type="button" data-mode="image">▧ Image to video</button></div>
 <div class="field"><label for="idea">Describe your scene</label><textarea id="idea" maxlength="1500" placeholder="Example: A lone hero walks through a neon-lit rainy city at night. The camera slowly circles around, reflections shimmer on the road, cinematic atmosphere..."></textarea><div class="hint">Tip: subject + action + location + camera movement + lighting likho for a stronger result.</div></div>
@@ -45,4 +50,17 @@ $('create').addEventListener('click',()=>{const idea=$('idea').value.trim();if(!
 function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('resultText').textContent);$('copy').textContent='Copied ✓';setTimeout(()=>$('copy').textContent='Copy prompt',1600);}catch(e){$('copy').textContent='Select text to copy';}});
 $('download').addEventListener('click',()=>{const blob=new Blob([$('resultText').textContent],{type:'text/plain;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='lucky-ai-video-prompt.txt';a.click();URL.revokeObjectURL(a.href);});
-</script></body></html>
+</script>
+<script>
+/* Account/credits are intentionally demo-only until a secure backend and provider are connected. */
+(function(){
+ const badge=document.querySelector('.creditpill');
+ if(badge){badge.title='No real AI provider credits are connected. This demo does not charge or generate MP4 files.';}
+ const note=document.createElement('p');
+ note.className='demo-note';
+ note.textContent='Account and credit display are demo-only. Real sign-in, saved projects, and provider credits require a secure backend; never enter passwords or API keys on this demo page.';
+ const account=document.querySelector('.accountbar');
+ if(account) account.appendChild(note);
+})();
+</script>
+</body></html>
