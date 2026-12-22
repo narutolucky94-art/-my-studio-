@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090b16">
+<title>Video Generator AI | Create Your Imagination</title>
+<style>
+:root{--bg:#090b16;--panel:#121629;--line:#262c46;--text:#f4f5ff;--muted:#9da5c3;--accent:#8b5cf6;--cyan:#22d3ee}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% 0%,#26205a 0,transparent 35%),radial-gradient(ellipse at 0% 50%,#102b45 0,transparent 32%),var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+.wrap{max-width:1120px;margin:auto;padding:24px 20px 70px}.nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0 48px}.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.2px}.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--cyan));display:grid;place-items:center;font-size:19px}.tag{border:1px solid var(--line);border-radius:999px;padding:8px 12px;color:#c5c9df;font-size:12px}
+.hero{text-align:center;max-width:760px;margin:0 auto 34px}.eyebrow{color:#a78bfa;font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase}.hero h1{font-size:clamp(36px,7vw,66px);line-height:1.03;margin:14px 0;background:linear-gradient(100deg,#fff 20%,#c4b5fd 55%,#67e8f9);color:transparent;background-clip:text}.hero p{color:var(--muted);font-size:16px;line-height:1.7;margin:0}
+.grid{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;align-items:start}.panel{background:linear-gradient(160deg,rgba(24,29,52,.96),rgba(15,19,35,.96));border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 20px 70px #0003}.panel h2{font-size:17px;margin:0 0 18px}.field{margin:0 0 18px}label{display:block;font-size:13px;color:#d8dcf2;font-weight:650;margin-bottom:9px}textarea,select{width:100%;border:1px solid #303754;background:#0b1020;color:var(--text);border-radius:13px;padding:14px;font:inherit;outline:none}textarea{min-height:145px;resize:vertical;line-height:1.5}textarea:focus,select:focus{border-color:#9b83ff;box-shadow:0 0 0 3px #8b5cf622}.hint{color:#8790ae;font-size:12px;margin-top:7px}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.primary{width:100%;border:0;border-radius:13px;padding:15px 18px;background:linear-gradient(100deg,#8b5cf6,#536dfe);color:white;font-weight:800;font-size:15px;cursor:pointer;box-shadow:0 10px 28px #6d5ce455}.primary:hover{filter:brightness(1.1);transform:translateY(-1px)}.preview{min-height:330px;border:1px dashed #3a4263;border-radius:17px;background:radial-gradient(ellipse at center,#25204b 0,transparent 60%),#0a1020;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:22px}.play{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:#8b5cf622;border:1px solid #a78bfa55;font-size:24px;margin-bottom:16px}.preview h3{margin:0 0 8px}.preview p{max-width:270px;color:var(--muted);font-size:13px;line-height:1.6;margin:0}.output{display:none;margin-top:16px;border:1px solid #33405e;border-radius:13px;padding:14px;background:#0a1020}.output strong{font-size:13px;color:#a5f3fc}.output p{font-size:13px;line-height:1.6;color:#d6dcf5;white-space:pre-wrap}.copy{border:1px solid #465174;border-radius:9px;background:#171e35;color:#fff;padding:9px 12px;cursor:pointer}.notice{margin-top:18px;border:1px solid #5c4a2a;background:#2a2115;color:#f4d9a4;padding:13px 14px;border-radius:12px;font-size:12px;line-height:1.6}.features{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}.feature{border:1px solid var(--line);background:#101528aa;border-radius:14px;padding:15px}.feature b{display:block;font-size:13px;margin:7px 0 4px}.feature span{font-size:12px;color:var(--muted);line-height:1.5}.foot{text-align:center;color:#747e9d;font-size:12px;margin-top:30px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.nav{padding-bottom:35px}.panel{padding:17px}.features{grid-template-columns:1fr}.preview{min-height:230px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="nav"><div class="brand"><div class="logo">✦</div>Video Generator AI</div><div class="tag">CREATIVE STUDIO · BETA</div></header>
+<section class="hero"><div class="eyebrow">Your imagination, in motion</div><h1>Ideas ko video mein badlo.</h1><p>Apna scene likho, video ka look chuno aur apne idea ke liye ek ready-to-use AI video prompt taiyaar karo.</p></section>
+<main class="grid">
+<section class="panel"><h2>✍️ Apna video banao</h2>
+<div class="field"><label for="prompt">Video mein kya dikhana hai?</label><textarea id="prompt" maxlength="1200" placeholder="Example: Naruto aur Oggy ek cinematic anime arena mein face-off karte hain. Tez action, energy effects aur dramatic camera moves..."></textarea><div class="hint">Scene, characters, action aur background jitna detail mein likhoge, utna achha prompt banega.</div></div>
+<div class="row"><div class="field"><label for="style">Video style</label><select id="style"><option>Cinematic anime</option><option>3D animation</option><option>Realistic</option><option>Cartoon comedy</option><option>Fantasy</option></select></div><div class="field"><label for="ratio">Aspect ratio</label><select id="ratio"><option>9:16 · Reels / Shorts</option><option>16:9 · YouTube</option><option>1:1 · Square</option></select></div></div>
+<div class="row"><div class="field"><label for="duration">Duration</label><select id="duration"><option>5 seconds</option><option>10 seconds</option><option>15 seconds</option><option>30 seconds</option></select></div><div class="field"><label for="quality">Quality</label><select id="quality"><option>High quality</option><option>Standard</option><option>Ultra cinematic</option></select></div></div>
+<button class="primary" id="generate">✨ Create video prompt</button>
+<div class="output" id="output"><strong>YOUR AI VIDEO PROMPT</strong><p id="result"></p><button class="copy" id="copy">Copy prompt</button></div>
+<div class="notice">Note: Yeh abhi website ka front-end demo hai. Is page par actual video render nahi hota. Real AI video generation ke liye secure video-generation API aur backend connect karna hoga. API key ko browser code mein kabhi mat daalna.</div>
+</section>
+<aside class="panel"><h2>🎬 Preview studio</h2><div class="preview"><div class="play">▶</div><h3>Your next scene starts here</h3><p>Apna idea likho aur “Create video prompt” dabao. Tumhara prompt yahan ready hoga.</p></div><div class="features"><div class="feature">⚡<b>Quick setup</b><span>Simple prompt workflow</span></div><div class="feature">🎨<b>Creative styles</b><span>Anime, 3D, realistic</span></div><div class="feature">📱<b>Social formats</b><span>Reels and YouTube ratios</span></div></div></aside>
+</main><footer class="foot">Made for creators · Video Generator AI</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+$('generate').addEventListener('click',()=>{
+ const idea=$('prompt').value.trim();
+ if(!idea){$('prompt').focus();$('prompt').placeholder='Pehle apna video idea likho...';return;}
+ const full='Create a '+$('duration').value+' '+$('style').value+' video in '+$('ratio').value+' format, '+$('quality').value+'. Scene: '+idea+'. Use coherent motion, expressive characters, dynamic camera movement, detailed environment, smooth transitions and polished lighting. Keep character appearance consistent throughout.';
+ $('result').textContent=full;$('output').style.display='block';
+});
+$('copy').addEventListener('click',async()=>{
+ try{await navigator.clipboard.writeText($('result').textContent);$('copy').textContent='Copied ✓';}
+ catch(e){$('result').focus();$('copy').textContent='Select and copy';}
+});
+</script>
+</body></html>
